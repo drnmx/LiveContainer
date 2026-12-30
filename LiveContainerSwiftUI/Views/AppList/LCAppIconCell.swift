@@ -47,6 +47,7 @@ final class LCAppSkeletonCell: UICollectionViewCell {
 final class LCAppIconCell: UICollectionViewCell {
     private let icon = UIImageView()
     private let name = UILabel()
+    private let lastOpened = UILabel()
     private let badges = UIStackView()
     private let signing = UIView()
     private let ring = CAShapeLayer()
@@ -70,6 +71,12 @@ final class LCAppIconCell: UICollectionViewCell {
         name.minimumScaleFactor = 0.85
         name.lineBreakMode = .byTruncatingTail
         contentView.addSubview(name)
+        lastOpened.textAlignment = .center
+        lastOpened.textColor = .secondaryLabel
+        lastOpened.font = .systemFont(ofSize: 10)
+        lastOpened.lineBreakMode = .byTruncatingTail
+        lastOpened.isHidden = true
+        contentView.addSubview(lastOpened)
         contentView.addSubview(badges)
 
         signing.backgroundColor = UIColor.black.withAlphaComponent(0.55)
@@ -91,6 +98,8 @@ final class LCAppIconCell: UICollectionViewCell {
         lifted = false
         setEditingLayout(false)
         icon.image = nil
+        lastOpened.text = nil
+        lastOpened.isHidden = true
     }
 
     override func layoutSubviews() {
@@ -101,6 +110,7 @@ final class LCAppIconCell: UICollectionViewCell {
         icon.layer.cornerRadius = iconCornerRadius(side)
         name.font = .systemFont(ofSize: width < 68 ? 11 : 13, weight: .regular)
         name.frame = CGRect(x: 1, y: icon.frame.maxY + 5, width: width - 2, height: 18)
+        lastOpened.frame = CGRect(x: 1, y: name.frame.maxY, width: width - 2, height: 14)
 
         let badgeSize = min(21, max(15, round(side * 0.33)))
         let count = CGFloat(badges.arrangedSubviews.count)
@@ -131,6 +141,13 @@ final class LCAppIconCell: UICollectionViewCell {
         icon.image = model.appInfo.iconIsDarkIcon(darkIcon) ?? UIImage(systemName: "app")
         name.text = model.displayName
         accessibilityLabel = model.displayName
+        if let date = model.appInfo.lastLaunched {
+            lastOpened.text = RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date())
+            lastOpened.isHidden = false
+        } else {
+            lastOpened.text = nil
+            lastOpened.isHidden = true
+        }
         badges.arrangedSubviews.forEach { $0.removeFromSuperview() }
         badges.distribution = .fillEqually
         var labels = [String]()

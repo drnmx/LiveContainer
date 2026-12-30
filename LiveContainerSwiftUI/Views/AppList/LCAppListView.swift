@@ -87,6 +87,8 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
             NotificationCenter.default.addObserver(self, selector: #selector(refreshSharedLayout),
                                                    name: UIScene.didActivateNotification, object: nil)
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshOnForeground),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
         grid.controller = self
         let collection = grid.collection
         // Search animates the top inset while the keyboard resizes the host.
@@ -107,6 +109,10 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
 
     @objc private func refreshSharedLayout(_ notification: Notification) {
         guard let scene = view.window?.windowScene, notification.object as? UIScene === scene else { return }
+        refresh()
+    }
+
+    @objc private func refreshOnForeground() {
         refresh()
     }
 

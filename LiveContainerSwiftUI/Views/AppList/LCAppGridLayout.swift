@@ -2,7 +2,7 @@ import Foundation
 
 struct LCAppGridLayout {
     static let horizontalInset: CGFloat = 16
-    static let captionAndSpacing: CGFloat = 36
+    static let captionAndSpacing: CGFloat = 54
     let columns: Int
     let iconSide: CGFloat
     var rowHeight: CGFloat { iconSide + Self.captionAndSpacing }
