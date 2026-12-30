@@ -139,8 +139,11 @@ struct LCTweakFolderView : View {
                 }
             }
         }
-        .lcGroupedContentBackground()
-        .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
+.lcGroupedContentBackground()
+.toolbarBackground(.hidden, for: .navigationBar)
+.navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
+.navigationBarTitleDisplayMode(isRoot ? .large : .inline)
+
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if !isTweakSigning && LCSharedUtils.certificatePassword() != nil {
