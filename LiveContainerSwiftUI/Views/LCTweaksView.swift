@@ -140,7 +140,8 @@ struct LCTweakFolderView : View {
             }
         }
 .lcGroupedContentBackground()
-.toolbarBackground(.hidden, for: .navigationBar)
+.modifier(LCTweaksNavigationBackground())
+
 .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
 .navigationBarTitleDisplayMode(isRoot ? .large : .inline)
 
@@ -408,5 +409,16 @@ struct LCTweaksView: View {
         .lcGlobalBackground()
         .navigationViewStyle(StackNavigationViewStyle())
 
+    }
+}
+private struct LCTweaksNavigationBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content
+                .toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
     }
 }
