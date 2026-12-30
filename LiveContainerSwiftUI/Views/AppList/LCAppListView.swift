@@ -119,15 +119,15 @@ struct LCAppListView: UIViewControllerRepresentable {
         navigation.view.insertSubview(background, at: 0)
         navigation.view.backgroundColor = .clear
         navigation.view.isOpaque = false
-        navigation.navigationBar.isTranslucent = false
+        navigation.navigationBar.isTranslucent = true
 
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 41.0 / 255.0, alpha: 1)
-                : .systemBackground
-        }
+
+let appearance = UINavigationBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundColor = .clear
+        appearance.shadowColor = .clear
+        appearance.shadowImage = nil
+
         let titleColor = UIColor { traits in
             traits.userInterfaceStyle == .dark ? .white : .label
         }
@@ -369,10 +369,20 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
                 hostingController.view.heightAnchor.constraint(equalToConstant: 40)
             ])
             toolbarHostingController = hostingController
-            navigationItem.rightBarButtonItem = UIBarButtonItem(customView: hostingController.view)
+            let item = UIBarButtonItem(customView: hostingController.view)
+if #available(iOS 26.0, *) {
+    item.hidesSharedBackground = true
+}
+navigationItem.rightBarButtonItem = item
+
         }
         if let toolbarHostingController {
-            navigationItem.rightBarButtonItem = UIBarButtonItem(customView: toolbarHostingController.view)
+            let item = UIBarButtonItem(customView: toolbarHostingController.view)
+if #available(iOS 26.0, *) {
+    item.hidesSharedBackground = true
+}
+navigationItem.rightBarButtonItem = item
+
         }
     }
 
