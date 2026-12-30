@@ -112,8 +112,10 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
         let item = NSCollectionLayoutItem(layoutSize: size)
         let row = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitem: item, count: layout.columns)
         let section = NSCollectionLayoutSection(group: row)
-        let inset = LCAppGridLayout.horizontalInset
-        section.contentInsets = .init(top: 4, leading: inset, bottom: 0, trailing: inset)
+let inset = LCAppGridLayout.horizontalInset
+section.contentInsets = .init(top: index == 0 ? 14 : 4, leading: inset, bottom: 0, trailing: inset)
+
+
         if index == 1 {
             section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
                 layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(48)),
