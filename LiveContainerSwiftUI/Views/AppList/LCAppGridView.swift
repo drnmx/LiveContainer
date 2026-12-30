@@ -1,5 +1,14 @@
 import UIKit
 
+private final class LCAppGridCollectionView: UICollectionView {
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            collectionViewLayout.invalidateLayout()
+        }
+    }
+}
+
 @MainActor
 final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDelegate,
                        UICollectionViewDragDelegate, UICollectionViewDropDelegate {
@@ -11,7 +20,7 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
     private var darkIcon = false
     private var canEditLayout: Bool { controller?.canEditLayout == true }
     private var editingLayout = false
-    let collection = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+    let collection = LCAppGridCollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
 
     override init() {
         super.init()
@@ -93,7 +102,12 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
     }
 
     private func section(_ index: Int, width: CGFloat) -> NSCollectionLayoutSection {
-        let layout = LCAppGridLayout(columns: columns, width: width, isPad: collection.traitCollection.userInterfaceIdiom == .pad)
+        let layout = LCAppGridLayout(
+            columns: columns,
+            width: width,
+            isPad: collection.traitCollection.userInterfaceIdiom == .pad,
+            traitCollection: collection.traitCollection
+        )
         let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(layout.rowHeight))
         let item = NSCollectionLayoutItem(layoutSize: size)
         let row = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitem: item, count: layout.columns)

@@ -30,7 +30,7 @@ struct LCTabView: View {
             traits.userInterfaceStyle == .dark ? .white : .secondaryLabel
         }
         let selectedForeground = UIColor { traits in
-            traits.userInterfaceStyle == .dark ? .white : .systemBlue
+            traits.userInterfaceStyle == .dark ? .white : .label
         }
         bar.tintColor = selectedForeground
         bar.unselectedItemTintColor = foreground

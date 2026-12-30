@@ -4,7 +4,7 @@ import UIKit
 extension LCAppListViewController: UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     func launch(_ model: LCAppModel, multitask: Bool? = nil) {
         guard !model.isAppRunning, !model.isSigningInProgress else { return }
-        navigationItem.searchController?.searchBar.resignFirstResponder()
+        dismissSearch(clearQuery: true)
         Task {
             do {
                 if model.appInfo.isLocked || model.appInfo.isHidden {

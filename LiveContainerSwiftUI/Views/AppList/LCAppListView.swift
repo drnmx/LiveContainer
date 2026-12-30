@@ -13,10 +13,9 @@ private struct LCAppListToolbar: View {
     let installFromURL: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Button(action: search) {
                 toolbarSymbol("magnifyingglass")
             }
@@ -67,7 +66,7 @@ private struct LCAppListToolbar: View {
         Image(systemName: name)
             .font(.system(size: 22, weight: .regular))
             .foregroundStyle(colorScheme == .dark ? Color.white : Color.primary)
-            .frame(width: 44, height: 40)
+            .frame(width: 48, height: 40)
             .contentShape(Capsule())
     }
 
@@ -82,15 +81,12 @@ private struct LCGlassToolbarButtonModifier: ViewModifier {
         if #available(iOS 26.0, *), !reduceTransparency {
             content
                 .glassEffect(.clear.interactive(), in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(colorScheme == .dark ? 0.18 : 0.3), lineWidth: 0.7))
         } else if reduceTransparency {
             content
                 .background(colorScheme == .dark ? LCVisualTheme.charcoalEnd : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                .overlay(Capsule().stroke(Color.primary.opacity(0.15), lineWidth: 0.7))
         } else {
             content
                 .background(.thinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 0.7))
         }
     }
 }
@@ -156,7 +152,8 @@ extension LCAppGridLayout {
     static let defaultColumns = SharedModel.isPhone ? 4 : 6
 }
 
-final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISearchResultsUpdating {
+final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISearchResultsUpdating,
+                                    UISearchControllerDelegate, UISearchBarDelegate {
     let sharedModel: SharedModel
     let sceneDelegate: SceneDelegate
     let downloadHelper: DownloadHelper
@@ -185,6 +182,7 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
     private var unlocked = false
     private var displayedAppCount = 0
     private var query = ""
+    private var isDismissingSearch = false
     private var toolbarHostingController: UIHostingController<LCAppListToolbar>?
     private let appTitleLabel = UILabel()
     private let appCountLabel = UILabel()
@@ -212,12 +210,10 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
         navigationItem.largeTitleDisplayMode = .never
         configureTitleView()
         search.searchResultsUpdater = self
+        search.delegate = self
+        search.searchBar.delegate = self
         search.obscuresBackgroundDuringPresentation = false
         definesPresentationContext = true
-        if #available(iOS 16.0, *) {
-            navigationItem.preferredSearchBarPlacement = .stacked
-        }
-        navigationItem.hidesSearchBarWhenScrolling = true
 
         if !sharedModel.canEditAppGrid {
             NotificationCenter.default.addObserver(self, selector: #selector(refreshSharedLayout),
@@ -255,10 +251,6 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Attach after the initial scroll position is set so search starts collapsed.
-        if navigationItem.searchController == nil {
-            navigationItem.searchController = search
-        }
         navigationController?.navigationBar.attachProgressView(installProgress)
         handleAppRequest()
     }
@@ -267,6 +259,9 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
         super.viewWillDisappear(animated)
         installProgress.removeFromSuperview()
         if isEditing { setEditing(false, animated: false) }
+        if navigationController?.topViewController === self {
+            dismissSearch(clearQuery: true)
+        }
     }
 
     func update(columns: Int, darkIcon: Bool, strictHiding: Bool) {
@@ -348,9 +343,7 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
             canInstall: sharedModel.multiLCStatus != 2 && !installing,
             sideStoreAvailable: UserDefaults.sideStoreExist(),
             search: { [weak self] in
-                guard let self else { return }
-                self.search.isActive = true
-                DispatchQueue.main.async { self.search.searchBar.becomeFirstResponder() }
+                self?.toggleSearch()
             },
             editLayout: { [weak self] in self?.setEditing(true, animated: true) },
             openLink: { [weak self] in Task { await self?.promptForLink() } },
@@ -372,7 +365,7 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
             hostingController.view.backgroundColor = .clear
             hostingController.view.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
-                hostingController.view.widthAnchor.constraint(equalToConstant: 156),
+                hostingController.view.widthAnchor.constraint(equalToConstant: 172),
                 hostingController.view.heightAnchor.constraint(equalToConstant: 40)
             ])
             toolbarHostingController = hostingController
@@ -385,23 +378,68 @@ final class LCAppListViewController: UIViewController, LCAppModelDelegate, UISea
 
     private func configureTitleView() {
         appTitleLabel.text = title
-        appTitleLabel.font = .preferredFont(forTextStyle: .headline)
+        appTitleLabel.font = UIFontMetrics(forTextStyle: .title2).scaledFont(
+            for: .systemFont(ofSize: 26, weight: .semibold)
+        )
         appTitleLabel.adjustsFontForContentSizeCategory = true
-        appTitleLabel.textAlignment = .center
-        appCountLabel.font = .preferredFont(forTextStyle: .caption1)
+        appTitleLabel.textColor = .label
+        appTitleLabel.textAlignment = .natural
+        appCountLabel.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
+            for: .systemFont(ofSize: 14, weight: .regular)
+        )
         appCountLabel.adjustsFontForContentSizeCategory = true
         appCountLabel.textColor = .secondaryLabel
-        appCountLabel.textAlignment = .center
+        appCountLabel.textAlignment = .natural
         let titleStack = UIStackView(arrangedSubviews: [appTitleLabel, appCountLabel])
         titleStack.axis = .vertical
-        titleStack.alignment = .center
-        titleStack.spacing = 0
+        titleStack.alignment = .leading
+        titleStack.spacing = 1
         navigationItem.titleView = titleStack
         updateAppCountLabel()
     }
 
     private func updateAppCountLabel() {
         appCountLabel.text = "lc.appList.appCounter %lld".localizeWithFormat(displayedAppCount)
+    }
+
+    private func toggleSearch() {
+        guard !isDismissingSearch else { return }
+        if search.isActive {
+            dismissSearch(clearQuery: true)
+            return
+        }
+
+        navigationItem.searchController = search
+        navigationItem.hidesSearchBarWhenScrolling = true
+        search.isActive = true
+        DispatchQueue.main.async { [weak self] in
+            self?.search.searchBar.becomeFirstResponder()
+        }
+    }
+
+    func dismissSearch(clearQuery: Bool) {
+        guard !isDismissingSearch else { return }
+        isDismissingSearch = true
+        defer { isDismissingSearch = false }
+
+        search.searchBar.resignFirstResponder()
+        search.isActive = false
+        if clearQuery {
+            search.searchBar.text = nil
+            if !query.isEmpty {
+                query = ""
+                refresh()
+            }
+        }
+        navigationItem.searchController = nil
+    }
+
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+        dismissSearch(clearQuery: true)
+    }
+
+    func didDismissSearchController(_ searchController: UISearchController) {
+        dismissSearch(clearQuery: true)
     }
 
     override func setEditing(_ editing: Bool, animated: Bool) {

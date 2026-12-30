@@ -1,8 +1,8 @@
 import Combine
 import UIKit
 
-private func iconFrame(in bounds: CGRect) -> CGRect {
-    let side = max(1, bounds.height - LCAppGridLayout.captionAndSpacing)
+private func iconFrame(in bounds: CGRect, captionAndSpacing: CGFloat) -> CGRect {
+    let side = max(1, bounds.height - captionAndSpacing)
     return CGRect(x: floor((bounds.width - side) / 2), y: 8, width: side, height: side)
 }
 
@@ -37,7 +37,8 @@ final class LCAppSkeletonCell: UICollectionViewCell {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        icon.frame = iconFrame(in: bounds)
+        let captionAndSpacing = LCAppGridLayout.captionAndSpacing(for: traitCollection)
+        icon.frame = iconFrame(in: bounds, captionAndSpacing: captionAndSpacing)
         icon.layer.cornerRadius = iconCornerRadius(icon.bounds.width)
         let width = floor(icon.bounds.width * 0.8)
         caption.frame = CGRect(x: floor((bounds.width - width) / 2), y: icon.frame.maxY + 9, width: width, height: 10)
@@ -69,11 +70,13 @@ final class LCAppIconCell: UICollectionViewCell {
         name.textAlignment = .center
         name.adjustsFontSizeToFitWidth = true
         name.minimumScaleFactor = 0.85
+        name.adjustsFontForContentSizeCategory = true
+        name.textColor = .label
         name.lineBreakMode = .byTruncatingTail
         contentView.addSubview(name)
         lastOpened.textAlignment = .center
         lastOpened.textColor = .secondaryLabel
-        lastOpened.font = .systemFont(ofSize: 10)
+        lastOpened.adjustsFontForContentSizeCategory = true
         lastOpened.lineBreakMode = .byTruncatingTail
         lastOpened.isHidden = true
         contentView.addSubview(lastOpened)
@@ -105,12 +108,22 @@ final class LCAppIconCell: UICollectionViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         let width = bounds.width
-        icon.frame = iconFrame(in: bounds)
+        let captionAndSpacing = LCAppGridLayout.captionAndSpacing(for: traitCollection)
+        icon.frame = iconFrame(in: bounds, captionAndSpacing: captionAndSpacing)
         let side = icon.bounds.width
         icon.layer.cornerRadius = iconCornerRadius(side)
-        name.font = .systemFont(ofSize: width < 68 ? 11 : 13, weight: .regular)
-        name.frame = CGRect(x: 1, y: icon.frame.maxY + 5, width: width - 2, height: 18)
-        lastOpened.frame = CGRect(x: 1, y: name.frame.maxY, width: width - 2, height: 14)
+        name.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
+            for: .systemFont(ofSize: 14, weight: .medium),
+            compatibleWith: traitCollection
+        )
+        lastOpened.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(
+            for: .systemFont(ofSize: 11.5, weight: .regular),
+            compatibleWith: traitCollection
+        )
+        let nameHeight = max(20, name.font.lineHeight)
+        let timestampHeight = max(16, lastOpened.font.lineHeight)
+        name.frame = CGRect(x: 1, y: icon.frame.maxY + 5, width: width - 2, height: nameHeight)
+        lastOpened.frame = CGRect(x: 1, y: name.frame.maxY, width: width - 2, height: timestampHeight)
 
         let badgeSize = min(21, max(15, round(side * 0.33)))
         let count = CGFloat(badges.arrangedSubviews.count)
