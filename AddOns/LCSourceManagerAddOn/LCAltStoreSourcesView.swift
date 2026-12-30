@@ -496,7 +496,10 @@ final class LCSourceURLHandler: NSObject, LCURLHandler, ObservableObject {
     }
 
     @objc func makeViewController() -> UIViewController {
-        UIHostingController(rootView: LCSourcesView(handler: self))
+        let controller = UIHostingController(rootView: LCSourcesView(handler: self))
+        controller.view.backgroundColor = .clear
+        controller.view.isOpaque = false
+        return controller
     }
 }
 
@@ -574,6 +577,7 @@ struct LCSourcesView: View {
                     }
                 }
             }
+            .modifier(LCSourcesContentBackground())
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .alert("lc.common.error".loc, isPresented: Binding<Bool>(
@@ -717,6 +721,19 @@ struct LCSourcesView: View {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         if let sourceURL = components?.queryItems?.first(where: { $0.name == "url" })?.value {
             Task { await handleAddSource(sourceURL) }
+        }
+    }
+}
+
+private struct LCSourcesContentBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .background(Color.clear)
+        } else {
+            content.background(Color.clear)
         }
     }
 }

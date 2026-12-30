@@ -9,6 +9,17 @@ import Foundation
 import SwiftUI
 import UserNotifications
 
+private struct LCSettingsContentMargins: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.contentMargins(.top, 0, for: .scrollContent)
+        } else {
+            content
+        }
+    }
+}
+
 enum JITEnablerType : Int, CaseIterable, Identifiable {
     var id: Int { rawValue }
     case SideJITServer = 0
@@ -382,6 +393,7 @@ struct LCSettingsView: View {
                     }
                 }
             }
+            .modifier(LCSettingsContentMargins())
             .lcGroupedContentBackground()
             .navigationBarTitle("lc.tabView.settings".loc)
             .alert("lc.common.error".loc, isPresented: $errorShow){
