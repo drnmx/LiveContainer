@@ -726,14 +726,39 @@ struct LCSourcesView: View {
 }
 
 private struct LCSourcesContentBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var sourceBackground: some View {
+        Group {
+            if colorScheme == .dark {
+                LinearGradient(
+                    colors: [
+                        Color(red: 24.0 / 255.0, green: 25.0 / 255.0, blue: 29.0 / 255.0),
+                        Color(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 42.0 / 255.0),
+                        Color(red: 54.0 / 255.0, green: 55.0 / 255.0, blue: 61.0 / 255.0)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            } else {
+                Color(uiColor: .systemBackground)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 16.0, *) {
             content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .scrollContentBackground(.hidden)
                 .toolbarBackground(.hidden, for: .navigationBar)
-                .background(Color.clear)
+                .background(sourceBackground)
         } else {
-            content.background(Color.clear)
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(sourceBackground)
         }
     }
 }
