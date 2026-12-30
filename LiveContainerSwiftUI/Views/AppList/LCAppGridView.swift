@@ -1,6 +1,6 @@
 import UIKit
 
-private final class LCAppGridCollectionView: UICollectionView {
+final class LCAppGridCollectionView: UICollectionView {
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
