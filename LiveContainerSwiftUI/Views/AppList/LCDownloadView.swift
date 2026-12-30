@@ -107,8 +107,7 @@ struct DownloadAlert : View {
             }
         }
         .frame(width: 300)
-        .background(Color(UIColor.secondarySystemBackground))
-        .cornerRadius(12)
+        .background(LCVisualTheme.groupedCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .shadow(radius: 10)
         .padding()
     }

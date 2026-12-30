@@ -274,7 +274,7 @@ struct LCAppSettingsView: View {
                             }
                             .pickerStyle(.inline)
                         }
-
+                        .lcGroupedContentBackground()
                     } else {
                         Text("lc.common.loading".loc)
                             .onAppear() {
@@ -403,6 +403,7 @@ struct LCAppSettingsView: View {
             }
 
         }
+        .lcGroupedContentBackground()
         .navigationTitle(appInfo.displayName())
         .navigationBarTitleDisplayMode(.inline)
         .alert("lc.common.error".loc, isPresented: $errorShow) {

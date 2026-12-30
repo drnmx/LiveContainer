@@ -12,6 +12,112 @@ import SafariServices
 import Security
 import Combine
 
+enum LCVisualTheme {
+    static let charcoalStart = Color(red: 24.0 / 255.0, green: 25.0 / 255.0, blue: 29.0 / 255.0)
+    static let charcoalMiddle = Color(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 42.0 / 255.0)
+    static let charcoalEnd = Color(red: 54.0 / 255.0, green: 55.0 / 255.0, blue: 61.0 / 255.0)
+
+    static var navigationHeader: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 41.0 / 255.0, alpha: 1)
+                : .systemBackground
+        })
+    }
+
+    static var groupedCard: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 43.0 / 255.0, green: 44.0 / 255.0, blue: 49.0 / 255.0, alpha: 1)
+                : .secondarySystemGroupedBackground
+        })
+    }
+
+    static var separator: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor.white.withAlphaComponent(0.12) : .separator
+        })
+    }
+}
+
+struct LCGlobalBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            if colorScheme == .dark {
+                LinearGradient(
+                    colors: [LCVisualTheme.charcoalStart, LCVisualTheme.charcoalMiddle, LCVisualTheme.charcoalEnd],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            } else {
+                Color(uiColor: .systemBackground)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+final class LCUIKitGlobalBackgroundView: UIView {
+    private let gradient = CAGradientLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        layer.insertSublayer(gradient, at: 0)
+        updateAppearance()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradient.frame = bounds
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        updateAppearance()
+    }
+
+    private func updateAppearance() {
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        backgroundColor = isDark ? UIColor(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 41.0 / 255.0, alpha: 1) : .systemBackground
+        gradient.isHidden = !isDark
+        gradient.colors = [
+            UIColor(red: 24.0 / 255.0, green: 25.0 / 255.0, blue: 29.0 / 255.0, alpha: 1).cgColor,
+            UIColor(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 42.0 / 255.0, alpha: 1).cgColor,
+            UIColor(red: 54.0 / 255.0, green: 55.0 / 255.0, blue: 61.0 / 255.0, alpha: 1).cgColor
+        ]
+        gradient.startPoint = CGPoint(x: 0, y: 0)
+        gradient.endPoint = CGPoint(x: 1, y: 1)
+    }
+}
+
+private struct LCGroupedContentBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 16.0, *) {
+                content
+                    .scrollContentBackground(.hidden)
+                    .toolbarBackground(LCVisualTheme.navigationHeader, for: .navigationBar)
+                    .toolbarBackground(.visible, for: .navigationBar)
+                    .toolbarColorScheme(colorScheme == .dark ? .dark : .light, for: .navigationBar)
+            } else {
+                content
+            }
+        }
+        .listRowBackground(LCVisualTheme.groupedCard)
+        .listRowSeparatorTint(LCVisualTheme.separator)
+        .background(LCGlobalBackground())
+    }
+}
+
 struct SafariView: UIViewControllerRepresentable {
     let url: Binding<URL>
     func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> SFSafariViewController {
@@ -24,6 +130,14 @@ struct SafariView: UIViewControllerRepresentable {
 
 // https://stackoverflow.com/questions/56726663/how-to-add-a-textfield-to-alert-in-swiftui
 extension View {
+
+    func lcGroupedContentBackground() -> some View {
+        modifier(LCGroupedContentBackground())
+    }
+
+    func lcGlobalBackground() -> some View {
+        background(LCGlobalBackground())
+    }
 
     public func textFieldAlert(
         isPresented: Binding<Bool>,

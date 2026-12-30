@@ -15,14 +15,14 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
 
     override init() {
         super.init()
-        // Keep the counter independent of the optional hidden section so it moves with the grid.
-        let counter = NSCollectionLayoutBoundarySupplementaryItem(
+        // Keep the footer independent of the optional hidden section so it moves with the grid.
+        let footer = NSCollectionLayoutBoundarySupplementaryItem(
             layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
             elementKind: UICollectionView.elementKindSectionFooter, alignment: .bottom)
         let inset = LCAppGridLayout.horizontalInset
-        counter.contentInsets = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
+        footer.contentInsets = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
         let configuration = UICollectionViewCompositionalLayoutConfiguration()
-        configuration.boundarySupplementaryItems = [counter]
+        configuration.boundarySupplementaryItems = [footer]
         collection.collectionViewLayout = UICollectionViewCompositionalLayout(sectionProvider: { [weak self] index, environment in
             self?.section(index, width: environment.container.effectiveContentSize.width)
         }, configuration: configuration)
@@ -37,7 +37,8 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
         collection.dropDelegate = self
         collection.alwaysBounceVertical = true
         collection.keyboardDismissMode = .onDrag
-        collection.backgroundColor = .systemBackground
+        collection.backgroundColor = .clear
+        collection.isOpaque = false
 
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(holdBackground))
         hold.delegate = self

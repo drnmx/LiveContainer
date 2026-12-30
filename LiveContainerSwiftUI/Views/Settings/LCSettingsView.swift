@@ -322,7 +322,6 @@ struct LCSettingsView: View {
                         }
                 }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                    .background(Color(UIColor.systemGroupedBackground))
                     .listRowInsets(EdgeInsets())
                 
                 if sharedModel.developerMode {
@@ -383,6 +382,7 @@ struct LCSettingsView: View {
                     }
                 }
             }
+            .lcGroupedContentBackground()
             .navigationBarTitle("lc.tabView.settings".loc)
             .alert("lc.common.error".loc, isPresented: $errorShow){
             } message: {

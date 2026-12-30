@@ -139,6 +139,7 @@ struct LCTweakFolderView : View {
                 }
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -401,6 +402,7 @@ struct LCTweaksView: View {
         NavigationView {
             LCTweakFolderView(baseUrl: LCPath.tweakPath, isRoot: true)
         }
+        .lcGlobalBackground()
         .navigationViewStyle(StackNavigationViewStyle())
 
     }

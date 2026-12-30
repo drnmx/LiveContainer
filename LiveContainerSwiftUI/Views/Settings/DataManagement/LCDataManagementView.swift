@@ -119,6 +119,7 @@ struct LCDataManagementView : View {
                 }
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle("lc.settings.dataManagement".loc)
         .navigationBarTitleDisplayMode(.inline)
         .alert("lc.common.error".loc, isPresented: $errorShow){

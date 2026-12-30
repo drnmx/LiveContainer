@@ -36,6 +36,7 @@ struct LCAddOnsView: View {
                 Text("lc.addOns.install".loc)
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle("lc.addOns.title".loc)
         .onAppear(perform: reload)
         .onChange(of: scenePhase) { phase in
@@ -148,6 +149,7 @@ struct LCTabManagementView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
+        .lcGroupedContentBackground()
         .navigationTitle("lc.addOns.tabs".loc)
     }
 }

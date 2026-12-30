@@ -1,7 +1,7 @@
 import Foundation
 
 struct LCAppGridLayout {
-    static let horizontalInset: CGFloat = 16
+    static let horizontalInset: CGFloat = 10
     static let captionAndSpacing: CGFloat = 54
     let columns: Int
     let iconSide: CGFloat
@@ -11,6 +11,6 @@ struct LCAppGridLayout {
         let available = max(1, width - 2 * Self.horizontalInset)
         self.columns = max(1, min(columns, Int(available / 48)))
         let cellWidth = available / CGFloat(self.columns)
-        iconSide = floor(min(isPad ? 76 : 66, cellWidth * 0.8))
+        iconSide = floor(min(isPad ? 88 : 76, cellWidth * 0.88))
     }
 }

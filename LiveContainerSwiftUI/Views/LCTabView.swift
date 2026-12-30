@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 
 struct LCTabView: View {
     @State private var showHiddenAppsPage = false
@@ -22,17 +23,55 @@ struct LCTabView: View {
     @StateObject private var addOnControllers = LCTabControllerStore()
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
+
+    init() {
+        let bar = UITabBar.appearance()
+        let foreground = UIColor { traits in
+            traits.userInterfaceStyle == .dark ? .white : .secondaryLabel
+        }
+        let selectedForeground = UIColor { traits in
+            traits.userInterfaceStyle == .dark ? .white : .systemBlue
+        }
+        bar.tintColor = selectedForeground
+        bar.unselectedItemTintColor = foreground
+        if #available(iOS 26.0, *) {
+            return
+        }
+
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
+        appearance.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 45.0 / 255.0, green: 46.0 / 255.0, blue: 51.0 / 255.0, alpha: 0.72)
+                : .systemBackground
+        }
+        let itemAppearance = UITabBarItemAppearance()
+        itemAppearance.normal.iconColor = foreground
+        itemAppearance.normal.titleTextAttributes = [.foregroundColor: foreground]
+        itemAppearance.selected.iconColor = selectedForeground
+        itemAppearance.selected.titleTextAttributes = [.foregroundColor: selectedForeground]
+        appearance.stackedLayoutAppearance = itemAppearance
+        appearance.inlineLayoutAppearance = itemAppearance
+        appearance.compactInlineLayoutAppearance = itemAppearance
+        bar.standardAppearance = appearance
+        bar.scrollEdgeAppearance = appearance
+    }
     
     var body: some View {
-        TabView(selection: $sharedModel.selectedTab) {
-            ForEach(sharedModel.visibleTabs) { tab in
-                tabContent(tab)
-                    .tabItem {
-                        Label(tab.title, systemImage: tab.systemImage)
-                    }
-                    .badge(sharedModel.tabBadges[tab.id].map { Text(verbatim: $0) })
-                    .tag(tab.id)
+        ZStack {
+            LCGlobalBackground()
+            TabView(selection: $sharedModel.selectedTab) {
+                ForEach(sharedModel.visibleTabs) { tab in
+                    tabContent(tab)
+                        .tabItem {
+                            Label(tab.title, systemImage: tab.systemImage)
+                        }
+                        .badge(sharedModel.tabBadges[tab.id].map { Text(verbatim: $0) })
+                        .tag(tab.id)
+                }
             }
+            .background(Color.clear)
         }
         .downloadAlert(helper: downloadHelper)
         .environmentObject(downloadHelper)
@@ -60,6 +99,7 @@ struct LCTabView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal)
+                .lcGlobalBackground()
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         if #available(iOS 16.0, *) {
