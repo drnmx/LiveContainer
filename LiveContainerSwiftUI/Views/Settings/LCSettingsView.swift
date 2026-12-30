@@ -395,7 +395,9 @@ struct LCSettingsView: View {
             }
             .modifier(LCSettingsContentMargins())
             .lcGroupedContentBackground()
-            .navigationBarTitle("lc.tabView.settings".loc)
+.navigationTitle("lc.tabView.settings".loc)
+.navigationBarTitleDisplayMode(.inline)
+
             .alert("lc.common.error".loc, isPresented: $errorShow){
             } message: {
                 Text(errorInfo)
