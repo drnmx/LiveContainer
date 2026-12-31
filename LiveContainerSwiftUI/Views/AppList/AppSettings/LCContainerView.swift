@@ -173,6 +173,7 @@ struct LCContainerView : View {
                 }
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle(container.name)
         .navigationBarTitleDisplayMode(.inline)
         .alert("lc.common.error".loc, isPresented: $errorShow){

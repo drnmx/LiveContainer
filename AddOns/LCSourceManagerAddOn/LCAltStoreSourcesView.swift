@@ -496,7 +496,10 @@ final class LCSourceURLHandler: NSObject, LCURLHandler, ObservableObject {
     }
 
     @objc func makeViewController() -> UIViewController {
-        UIHostingController(rootView: LCSourcesView(handler: self))
+        let controller = UIHostingController(rootView: LCSourcesView(handler: self))
+        controller.view.backgroundColor = .clear
+        controller.view.isOpaque = false
+        return controller
     }
 }
 
@@ -574,6 +577,7 @@ struct LCSourcesView: View {
                     }
                 }
             }
+            .modifier(LCSourcesContentBackground())
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .alert("lc.common.error".loc, isPresented: Binding<Bool>(
@@ -717,6 +721,44 @@ struct LCSourcesView: View {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         if let sourceURL = components?.queryItems?.first(where: { $0.name == "url" })?.value {
             Task { await handleAddSource(sourceURL) }
+        }
+    }
+}
+
+private struct LCSourcesContentBackground: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var sourceBackground: some View {
+        Group {
+            if colorScheme == .dark {
+                LinearGradient(
+                    colors: [
+                        Color(red: 24.0 / 255.0, green: 25.0 / 255.0, blue: 29.0 / 255.0),
+                        Color(red: 36.0 / 255.0, green: 37.0 / 255.0, blue: 42.0 / 255.0),
+                        Color(red: 54.0 / 255.0, green: 55.0 / 255.0, blue: 61.0 / 255.0)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            } else {
+                Color(uiColor: .systemBackground)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .scrollContentBackground(.hidden)
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .background(sourceBackground)
+        } else {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(sourceBackground)
         }
     }
 }

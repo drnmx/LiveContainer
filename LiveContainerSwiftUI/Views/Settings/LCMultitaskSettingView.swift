@@ -86,6 +86,7 @@ struct LCMultitaskSettingView: View {
                 }
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle("lc.appBanner.multitask".loc)
         .navigationBarTitleDisplayMode(.inline)
     }

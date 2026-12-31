@@ -383,6 +383,7 @@ private struct LCAppStorageDetailView: View {
                 }
             }
         }
+        .lcGroupedContentBackground()
         .navigationTitle(appItem.appModel.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }

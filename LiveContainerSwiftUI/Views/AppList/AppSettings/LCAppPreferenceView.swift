@@ -325,6 +325,7 @@ struct AppPreferencePageView : View {
                     children[i]
                 }
             }
+            .lcGroupedContentBackground()
 
     }
 }

@@ -139,7 +139,12 @@ struct LCTweakFolderView : View {
                 }
             }
         }
-        .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
+.lcGroupedContentBackground()
+.modifier(LCTweaksNavigationBackground())
+
+.navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
+.navigationBarTitleDisplayMode(isRoot ? .large : .inline)
+
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if !isTweakSigning && LCSharedUtils.certificatePassword() != nil {
@@ -401,7 +406,19 @@ struct LCTweaksView: View {
         NavigationView {
             LCTweakFolderView(baseUrl: LCPath.tweakPath, isRoot: true)
         }
+        .lcGlobalBackground()
         .navigationViewStyle(StackNavigationViewStyle())
 
+    }
+}
+private struct LCTweaksNavigationBackground: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content
+                .toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
     }
 }

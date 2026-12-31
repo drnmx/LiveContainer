@@ -1,5 +1,14 @@
 import UIKit
 
+final class LCAppGridCollectionView: UICollectionView {
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            collectionViewLayout.invalidateLayout()
+        }
+    }
+}
+
 @MainActor
 final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDelegate,
                        UICollectionViewDragDelegate, UICollectionViewDropDelegate {
@@ -11,18 +20,18 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
     private var darkIcon = false
     private var canEditLayout: Bool { controller?.canEditLayout == true }
     private var editingLayout = false
-    let collection = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+    let collection = LCAppGridCollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
 
     override init() {
         super.init()
-        // Keep the counter independent of the optional hidden section so it moves with the grid.
-        let counter = NSCollectionLayoutBoundarySupplementaryItem(
+        // Keep the footer independent of the optional hidden section so it moves with the grid.
+        let footer = NSCollectionLayoutBoundarySupplementaryItem(
             layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(56)),
             elementKind: UICollectionView.elementKindSectionFooter, alignment: .bottom)
         let inset = LCAppGridLayout.horizontalInset
-        counter.contentInsets = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
+        footer.contentInsets = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
         let configuration = UICollectionViewCompositionalLayoutConfiguration()
-        configuration.boundarySupplementaryItems = [counter]
+        configuration.boundarySupplementaryItems = [footer]
         collection.collectionViewLayout = UICollectionViewCompositionalLayout(sectionProvider: { [weak self] index, environment in
             self?.section(index, width: environment.container.effectiveContentSize.width)
         }, configuration: configuration)
@@ -37,7 +46,8 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
         collection.dropDelegate = self
         collection.alwaysBounceVertical = true
         collection.keyboardDismissMode = .onDrag
-        collection.backgroundColor = .systemBackground
+        collection.backgroundColor = .clear
+        collection.isOpaque = false
 
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(holdBackground))
         hold.delegate = self
@@ -92,13 +102,20 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
     }
 
     private func section(_ index: Int, width: CGFloat) -> NSCollectionLayoutSection {
-        let layout = LCAppGridLayout(columns: columns, width: width, isPad: collection.traitCollection.userInterfaceIdiom == .pad)
+        let layout = LCAppGridLayout(
+            columns: columns,
+            width: width,
+            isPad: collection.traitCollection.userInterfaceIdiom == .pad,
+            traitCollection: collection.traitCollection
+        )
         let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(layout.rowHeight))
         let item = NSCollectionLayoutItem(layoutSize: size)
         let row = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitem: item, count: layout.columns)
         let section = NSCollectionLayoutSection(group: row)
-        let inset = LCAppGridLayout.horizontalInset
-        section.contentInsets = .init(top: 4, leading: inset, bottom: 0, trailing: inset)
+let inset = LCAppGridLayout.horizontalInset
+section.contentInsets = .init(top: index == 0 ? 14 : 4, leading: inset, bottom: 0, trailing: inset)
+
+
         if index == 1 {
             section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
                 layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(48)),
